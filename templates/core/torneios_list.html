@@ -1,0 +1,145 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Torneios</h1>
+
+<div class="filtros">
+  <form method="get">
+    <label for="status">Filtrar por status:</label>
+    <select name="status" id="status" onchange="this.form.submit()">
+      <option value="todos" {% if status_filtro == 'todos' %}selected{% endif %}>Todos</option>
+      <option value="futuro" {% if status_filtro == 'futuro' %}selected{% endif %}>Futuros</option>
+      <option value="ativo" {% if status_filtro == 'ativo' %}selected{% endif %}>Ativos</option>
+      <option value="finalizado" {% if status_filtro == 'finalizado' %}selected{% endif %}>Finalizados</option>
+    </select>
+  </form>
+
+  <div class="contadores">
+    <span class="badge futuro">Futuros: {{ total_futuro }}</span>
+    <span class="badge ativo">Ativos: {{ total_ativo }}</span>
+    <span class="badge finalizado">Finalizados: {{ total_finalizado }}</span>
+    <span class="badge todos">Total: {{ total_todos }}</span>
+  </div>
+</div>
+
+
+{% if user.is_authenticated and user.tipo == 'organizador' %}
+<div class="organizador-panel">
+  <h3>🎮 Painel do Organizador</h3>
+  <p>Gerencie seus torneios e inscrições com estilo!</p>
+  <div class="organizador-buttons">
+    <a href="{% url 'core:torneio_create' %}" class="btn neon-red">➕ Criar Torneio</a>
+    <a href="{% url 'core:inscricoes_list' %}" class="btn neon-purple">📋 Ver Inscrições</a>
+  </div>
+</div>
+{% endif %}
+
+
+<ul class="list">
+  {% for t in torneios %}
+    <li id="torneio-{{ t.id }}">
+      <div>
+        <strong>{{ t.nome }}</strong> — {{ t.jogo.nome }}
+        <small style="color:var(--muted);">
+          ({{ t.data_inicio|date:"d/m/Y" }} → {{ t.data_fim|date:"d/m/Y" }})
+        </small>
+        <span class="status {{ t.status }}">{{ t.get_status_display }}</span>
+
+      </div>
+
+      <div class="actions">
+        {% if user == t.organizador %}
+          <a href="{% url 'core:torneio_update' t.pk %}">editar</a>
+          <a href="{% url 'core:torneio_delete' t.pk %}">deletar</a>
+          <button class="btn" onclick="abrirModal( { { t.id } } )">➕ Inscrever Equipe</button>
+        {% endif %}
+      </div>
+
+      <div class="inscricoes">
+        <h4>Equipes inscritas:</h4>
+        <ul id="lista-inscricoes-{{ t.id }}">
+          {% for insc in t.inscricoes.all %}
+            <li>{{ insc.equipe.nome }}</li>
+          {% empty %}
+            <li><em>Nenhuma equipe inscrita ainda.</em></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </li>
+  {% empty %}
+    <li>Nenhum torneio.</li>
+  {% endfor %}
+</ul>
+
+<div class="pagination">
+  {% if torneios.has_previous %}<a href="?page={{ torneios.previous_page_number }}">Anterior</a>{% endif %}
+  <span>{{ torneios.number }} / {{ torneios.paginator.num_pages }}</span>
+  {% if torneios.has_next %}<a href="?page={{ torneios.next_page_number }}">Próxima</a>{% endif %}
+</div>
+
+
+<div id="modal-inscricao" class="modal">
+  <div class="modal-content">
+    <h2>Inscrever Equipe</h2>
+    <form id="formInscricao">
+      {% csrf_token %}
+      <input type="hidden" id="torneioIdInput" name="torneio">
+      <label for="equipe">Selecione a equipe:</label>
+      <select id="equipeSelect" name="equipe" required>
+        <option value="">---------</option>
+        {% for e in equipes %}
+          <option value="{{ e.id }}">{{ e.nome }} ({{ e.jogo.nome }})</option>
+        {% endfor %}
+      </select>
+      <div style="margin-top:10px;">
+        <button type="submit" class="btn">Inscrever</button>
+        <button type="button" class="btn danger" onclick="fecharModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let torneioSelecionado = null;
+
+function abrirModal(torneioId) {
+  torneioSelecionado = torneioId;
+  document.getElementById("torneioIdInput").value = torneioId;
+  document.getElementById("modal-inscricao").style.display = "flex";
+}
+
+function fecharModal() {
+  document.getElementById("modal-inscricao").style.display = "none";
+  torneioSelecionado = null;
+}
+
+document.getElementById("formInscricao").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const csrfToken = form.querySelector("[name=csrfmiddlewaretoken]").value;
+  const data = new FormData(form);
+
+  try {
+    const resp = await fetch("{% url 'core:inscricao_create' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": csrfToken },
+      body: data
+    });
+    if (resp.ok) {
+      alert("Equipe inscrita com sucesso!");
+      fecharModal();
+      
+      const equipeNome = form.equipe.options[form.equipe.selectedIndex].text;
+      const lista = document.getElementById(`lista-inscricoes-${torneioSelecionado}`);
+      const item = document.createElement("li");
+      item.textContent = equipeNome;
+      lista.appendChild(item);
+    } else {
+      alert("Erro ao inscrever equipe (verifique duplicidade).");
+    }
+  } catch (error) {
+    console.error(error);
+    alert("Erro na requisição.");
+  }
+});
+</script>
+{% endblock %}

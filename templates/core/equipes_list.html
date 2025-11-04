@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+{% block title %}Equipes | Project Torneios{% endblock %}
+
+{% block content %}
+<h1>Equipes</h1>
+
+{% if user.is_authenticated and user.tipo == "organizador" %}
+  <a href="{% url 'core:equipe_create' %}" class="btn neon-red">➕ Nova Equipe</a>
+{% endif %}
+
+<div class="grid-equipes">
+  {% for equipe in equipes %}
+    <div class="card-equipe">
+      <div class="info">
+        <strong>{{ equipe.nome }}</strong>
+        <span>— {{ equipe.jogo.nome }}</span>
+      </div>
+
+      {% if equipe.logo %}
+        <img src="{{ equipe.logo.url }}" alt="Logo {{ equipe.nome }}" class="logo-equipe">
+      {% else %}
+        <div class="logo-placeholder">🏆</div>
+      {% endif %}
+
+      <div class="actions">
+        <a href="{% url 'core:equipe_update' equipe.pk %}">editar</a>
+        <a href="{% url 'core:equipe_delete' equipe.pk %}">deletar</a>
+      </div>
+    </div>
+  {% empty %}
+    <p>Nenhuma equipe cadastrada.</p>
+  {% endfor %}
+</div>
+{% endblock %}

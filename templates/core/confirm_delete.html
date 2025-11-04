@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block content %}
+  <h1>Confirmar exclusão</h1>
+  <p>Deseja realmente excluir: <strong>{{ object }}</strong> ?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Sim, excluir</button>
+    <a href="javascript:history.back()" class="btn">Cancelar</a>
+  </form>
+{% endblock %}

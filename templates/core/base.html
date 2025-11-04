@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Project Torneios{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="navbar">
+    <a href="{% url 'core:home' %}" class="brand">🎮 Project Torneios</a>
+
+    <nav>
+        <a href="{% url 'core:home' %}">Início</a>
+        <a href="{% url 'core:torneios_list' %}">Torneios</a>
+        <a href="{% url 'core:partidas_list' %}">Partidas</a>
+        <a href="{% url 'core:equipes_list' %}">Equipes</a>
+        <a href="{% url 'core:inscricoes_list' %}">Inscrições</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'usuarios:perfil' %}">Olá, {{ user.username }}</a>
+        <a href="{% url 'usuarios:logout' %}">Sair</a>
+      {% else %}
+        <a href="{% url 'usuarios:login' %}" class="btn secondary">Login</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% for message in messages %}
+      <div class="messages {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Gui Sj — Projeto de Torneios
+  </footer>
+</body>
+</html>

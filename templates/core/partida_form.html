@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block content %}
+  <h1>{% if form.instance.pk %}Editar Partida{% else %}Nova Partida{% endif %}</h1>
+
+  <div class="toolbar">
+    <a href="{% url 'core:torneio_create' %}" target="_blank" class="btn">➕ Novo Torneio</a>
+    <a href="{% url 'core:equipe_create' %}" target="_blank" class="btn">➕ Nova Equipe</a>
+  </div>
+
+  <form method="post" id="partidaForm">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Salvar</button>
+  </form>
+
+  <p style="margin-top: 8px; color: var(--muted);">
+    Escolha um torneio para listar apenas as equipes inscritas.
+  </p>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const torneioSelect = document.getElementById("id_torneio");
+    const equipe1Select = document.getElementById("id_equipe_1");
+    const equipe2Select = document.getElementById("id_equipe_2");
+    const vencedorSelect = document.getElementById("id_vencedor");
+
+    // função para limpar as opções !!!!!!!!!!!!!!
+    function limparSelect(select) {
+      select.innerHTML = '<option value="">---------</option>';
+    }
+
+    // quando o torneio mudar, buscar equipes !!!!!!!!!!!!!!!!!!!
+    torneioSelect.addEventListener("change", async () => {
+      const torneioId = torneioSelect.value;
+      limparSelect(equipe1Select);
+      limparSelect(equipe2Select);
+      limparSelect(vencedorSelect);
+
+      if (!torneioId) return;
+
+      const url = `/api/equipes/${torneioId}/`;
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Erro ao buscar equipes");
+        const data = await response.json();
+        const equipes = data.equipes;
+
+        equipes.forEach(eq => {
+          const opt1 = new Option(eq.nome, eq.id);
+          const opt2 = new Option(eq.nome, eq.id);
+          const opt3 = new Option(eq.nome, eq.id);
+          equipe1Select.add(opt1);
+          equipe2Select.add(opt2);
+          vencedorSelect.add(opt3);
+        });
+      } catch (error) {
+        console.error("Erro:", error);
+      }
+    });
+  });
+  </script>
+{% endblock %}

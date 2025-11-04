@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}Início | Esports Tournaments{% endblock %}
+{% block content %}
+
+<section class="card" style="text-align:center; padding:40px; border:1px solid var(--accent2);">
+  <h1 style="font-size:2rem; color:var(--accent); margin-bottom:10px;">🎮 Bem-vindo ao Project Torneios</h1>
+  <p style="color:var(--muted); font-size:1rem; margin-bottom:20px;">
+    Gerencie torneios, equipes e partidas com estilo!
+  </p>
+
+  <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+    <a href="{% url 'core:torneios_list' %}" class="btn">Ver Torneios</a>
+    <a href="{% url 'core:equipe_list' %}" class="btn secondary">Ver Equipes</a>
+    <a href="{% url 'core:partidas_list' %}" class="btn">Ver Partidas</a>
+  </div>
+</section>
+
+{% endblock %}

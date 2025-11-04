@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}Jogos{% endblock %}
+{% block content %}
+<h1>Jogos</h1>
+<a class="btn" href="{% url 'core:jogo_create' %}">Novo jogo</a>
+<ul class="list">
+  {% for jogo in jogos %}
+    <li>
+      <strong>{{ jogo.nome }}</strong> — {{ jogo.genero }} ({{ jogo.plataforma }})
+      <div class="actions">
+        <a href="{% url 'core:jogo_update' jogo.pk %}">editar</a>
+        <a href="{% url 'core:jogo_delete' jogo.pk %}">deletar</a>
+      </div>
+    </li>
+  {% empty %}
+    <li>Nenhum jogo cadastrado.</li>
+  {% endfor %}
+</ul>
+
+<div class="pagination">
+  {% if jogos.has_previous %}<a href="?page={{ jogos.previous_page_number }}">Anterior</a>{% endif %}
+  <span> {{ jogos.number }} / {{ jogos.paginator.num_pages }} </span>
+  {% if jogos.has_next %}<a href="?page={{ jogos.next_page_number }}">Próxima</a>{% endif %}
+</div>
+{% endblock %}

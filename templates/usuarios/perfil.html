@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block content %}
+  <h1>Perfil</h1>
+  <p>Usuário: {{ user.username }}</p>
+  <p>Email: {{ user.email }}</p>
+  <p>Tipo: {{ user.get_tipo_display }}</p>
+  {% if user.avatar %}
+    <img src="{{ user.avatar.url }}" alt="Avatar" style="max-width:120px;">
+  {% endif %}
+{% endblock %}

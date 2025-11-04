@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Inscrições</h1>
+<a class="btn" href="{% url 'core:inscricao_create' %}">Nova inscrição</a>
+
+<ul class="list">
+  {% for i in inscricoes %}
+    <li>
+      <strong>{{ i.equipe.nome }}</strong> — inscrita em <em>{{ i.torneio.nome }}</em>
+      <span style="color:var(--muted); font-size:0.9em;">{{ i.data_inscricao|date:"d/m/Y H:i" }}</span>
+    </li>
+  {% empty %}
+    <li>Nenhuma inscrição encontrada.</li>
+  {% endfor %}
+</ul>
+
+<div class="pagination">
+  {% if inscricoes.has_previous %}<a href="?page={{ inscricoes.previous_page_number }}">Anterior</a>{% endif %}
+  <span>{{ inscricoes.number }}/{{ inscricoes.paginator.num_pages }}</span>
+  {% if inscricoes.has_next %}<a href="?page={{ inscricoes.next_page_number }}">Próxima</a>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Partidas</h1>
+<a class="btn" href="{% url 'core:partida_create' %}">Nova Partida</a>
+<ul class="list">
+  {% for p in partidas %}
+    <li>
+      <strong>{{ p.equipe_1 }} vs {{ p.equipe_2 }}</strong> — {{ p.torneio.nome }} — {{ p.data_partida }}
+      <div>Placar: {{ p.placar }} | Vencedor: {{ p.vencedor }}</div>
+      <div class="actions">
+        <a href="{% url 'core:partida_update' p.pk %}">editar</a>
+        <a href="{% url 'core:partida_delete' p.pk %}">deletar</a>
+      </div>
+    </li>
+  {% empty %}
+    <li>Nenhuma partida.</li>
+  {% endfor %}
+</ul>
+<div class="pagination">
+  {% if partidas.has_previous %}<a href="?page={{ partidas.previous_page_number }}">Anterior</a>{% endif %}
+  <span> {{ partidas.number }} / {{ partidas.paginator.num_pages }} </span>
+  {% if partidas.has_next %}<a href="?page={{ partidas.next_page_number }}">Próxima</a>{% endif %}
+</div>
+{% endblock %}

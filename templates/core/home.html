@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block title %}Home — Torneios{% endblock %}
+{% block content %}
+<h1>Torneios Ativos</h1>
+<div class="grid-cards">
+  {% for torneio in torneios %}
+    <article class="card">
+      <h3>{{ torneio.nome }}</h3>
+      <p><strong>Jogo:</strong> {{ torneio.jogo.nome }}</p>
+      <p><strong>Data:</strong> {{ torneio.data_inicio }} → {{ torneio.data_fim }}</p>
+      <p><strong>Organizador(a):</strong> {{ torneio.organizador.username }}</p>
+      <a class="btn" href="{% url 'core:torneios_list' %}">Ver todos</a>
+    </article>
+  {% empty %}
+    <p>Nenhum torneio cadastrado até o momento.</p>
+  {% endfor %}
+</div>
+
+<div class="pagination">
+  {% if torneios.has_previous %}
+    <a href="?page={{ torneios.previous_page_number }}">Anterior</a>
+  {% endif %}
+  <span>Página {{ torneios.number }} de {{ torneios.paginator.num_pages }}</span>
+  {% if torneios.has_next %}
+    <a href="?page={{ torneios.next_page_number }}">Próxima</a>
+  {% endif %}
+</div>
+
+{% endblock %}

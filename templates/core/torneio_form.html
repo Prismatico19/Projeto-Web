@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block content %}
+  <h1>{% if form.instance.pk %}Editar torneio{% else %}Novo torneio{% endif %}</h1>
+
+  <div class="toolbar">
+    <a href="{% url 'core:equipe_create' %}" target="_blank" class="btn">➕ Nova Equipe</a>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Salvar</button>
+  </form>
+
+{% endblock %}
